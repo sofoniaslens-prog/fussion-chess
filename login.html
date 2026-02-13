@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Administrativo - Fussion Chees's</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-image: url('imagenes/fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Capa oscura sobre el fondo para que resalte el login */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            color: #e63946;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .login-card p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #28a745;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #218838;
+        }
+
+        #error-msg {
+            color: #e63946;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            display: none;
+            background: #ffeef0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2>🔒 Panel Admin</h2>
+        <p>Ingresa tus credenciales para gestionar el menú</p>
+
+        <div class="form-group">
+            <label>CORREO ELECTRÓNICO</label>
+            <input type="email" id="email" placeholder="tu@correo.com">
+        </div>
+
+        <div class="form-group">
+            <label>CONTRASEÑA</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+
+        <button id="btnLogin" class="btn-login">INICIAR SESIÓN</button>
+
+        <div id="error-msg"></div>
+        
+        <a href="index.html" style="display:block; margin-top:20px; color:gray; text-decoration:none; font-size:0.8rem;">← Volver a la tienda</a>
+    </div>
+
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js'
+
+        // TUS DATOS REALES DE SUPABASE
+        const SUPABASE_URL = 'https://qpwthpwwtvyhqjobthij.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_hRR54oUMFN86bZDu3FUslQ_CBPgr1O1';
+        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const btnLogin = document.getElementById('btnLogin');
+        const emailInput = document.getElementById('email');
+        const passInput = document.getElementById('password');
+        const errorDiv = document.getElementById('error-msg');
+
+        btnLogin.addEventListener('click', async () => {
+            const email = emailInput.value;
+            const password = passInput.value;
+
+            if (!email || !password) {
+                errorDiv.innerText = "Por favor completa todos los campos";
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Cambiar texto del botón mientras carga
+            btnLogin.innerText = "VERIFICANDO...";
+            btnLogin.disabled = true;
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                // Si todo sale bien, redirigir al admin
+                console.log("Acceso concedido");
+                window.location.href = 'admin.html';
+
+            } catch (err) {
+                console.error("Error:", err.message);
+                errorDiv.innerText = "Credenciales incorrectas o usuario no confirmado.";
+                errorDiv.style.display = 'block';
+                btnLogin.innerText = "INICIAR SESIÓN";
+                btnLogin.disabled = false;
+            }
+        });
+
+        // Permitir entrar presionando la tecla "Enter"
+        passInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') btnLogin.click();
+        });
+    </script>
+</body>
+</html>

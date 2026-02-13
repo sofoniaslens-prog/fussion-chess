@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUSSION CHEES´S - Menú</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="header"><h2>🍔 FUSSION CHEES´S</h2></div>
+
+        <button id="btn-regresar" class="btn-volver" onclick="mostrarCategorias()" style="display: none;">← Volver</button>
+        <div id="vista-categorias" class="grid-categorias"></div>
+        <div id="vista-productos" style="display: none;"><div id="lista-productos"></div></div>
+
+        <div class="cart-bar" id="cart-bar">
+            <div class="cart-info-main" onclick="irAEnvio()">
+                <span style="font-size: 1.2rem;">🛒</span>
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-size: 0.7rem; opacity: 0.9;">Total (<span id="cart-count">0</span>)</span>
+                    <span id="cart-total" style="font-weight: bold;">$0</span>
+                </div>
+            </div>
+            <button class="btn-edit-cart" onclick="abrirCarrito()">EDITAR</button>
+        </div>
+    </div>
+
+    <div id="modal-extras" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="extra-product-title">Personalizar</h3>
+            <div style="margin-top:10px;">
+                <h4 style="color:var(--primary); margin-bottom:5px;">✨ Salsas</h4>
+                <div id="lista-salsas" class="grid-extras"></div>
+            </div>
+            <div style="margin-top:15px;">
+                <h4 style="color:var(--accent); margin-bottom:5px;">➕ Adiciones</h4>
+                <div id="lista-adiciones" class="grid-extras"></div>
+            </div>
+            <button class="btn-confirmar" onclick="confirmarExtras()">LISTO</button>
+            <button onclick="cerrarModales()" style="width:100%; border:none; background:none; color:gray; margin-top:10px;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modal-carrito" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Tu Pedido</h3>
+            <div id="carrito-items" style="margin: 15px 0;"></div>
+            <div style="border-top:1px solid #ddd; padding:10px 0; font-weight:bold;">Total: <span id="modal-total"></span></div>
+            <button class="btn-confirmar" onclick="irAEnvio()">CONTINUAR</button>
+        </div>
+    </div>
+
+    <div id="modal-envio" class="modal-overlay">
+        <div class="modal-content compact-form">
+            <h3 style="margin-bottom:10px;">Datos de Entrega</h3>
+            <input type="text" id="envio-nombre" placeholder="Nombre Completo">
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="envio-ciudad" placeholder="Ciudad">
+                <input type="tel" id="envio-tel" placeholder="Teléfono">
+            </div>
+            <input type="text" id="envio-dir" placeholder="Dirección Exacta">
+            
+            <select id="envio-pago">
+                <option value="" disabled selected>Método de Pago</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Nequi">Nequi</option>
+            </select>
+
+            <button onclick="document.getElementById('campo-detalles').style.display='block'; this.style.display='none'" style="background:none; border:none; color:var(--primary); font-size:0.75rem; cursor:pointer; margin: 2px 0;">+ Agregar notas</button>
+            <textarea id="campo-detalles" style="display:none; width:100%; padding:8px; border-radius:10px; border:1px solid #ddd; margin-top:5px; font-family:inherit; font-size: 0.85rem;" placeholder="Ej: Sin cebolla..."></textarea>
+
+            <button class="btn-confirmar btn-3d-wa" onclick="finalizarPedidoWA()">PEDIR POR WHATSAPP</button>
+            <button onclick="cerrarModales()" style="width:100%; border:none; background:none; color:gray; margin-top:8px; font-size: 0.8rem;">Volver</button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <div id="modal-imagen" class="modal-overlay" onclick="cerrarImagen()" style="display:none; z-index:9999; background:rgba(0,0,0,0.9);"><img id="img-ampliada" style="max-width:90%; border-radius:10px;"></div>
+</body>
+</html>

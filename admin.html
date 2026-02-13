@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - FUSION CHEES´S</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background-size: cover !important; background-attachment: fixed; margin: 0; height: 100vh; overflow: hidden; }
+        .admin-layout { display: grid; grid-template-columns: 350px 1fr 320px; gap: 20px; height: 100vh; padding: 20px; box-sizing: border-box; position: relative; z-index: 10; }
+        .panel { background: #ffffff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; box-shadow: 0 8px 32px rgba(0,0,0,0.4); overflow-y: auto; }
+        
+        .categoria-bloque { margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #ddd; }
+        .categoria-header { background: #f8f9fa; padding: 12px; cursor: pointer; display: flex; justify-content: space-between; font-weight: bold; align-items: center; }
+        .categoria-contenido { padding: 10px; display: none; background: white; }
+        
+        input, select, textarea { margin-bottom: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-family: inherit; width: 100%; box-sizing: border-box; }
+        label { font-weight: bold; font-size: 0.8rem; margin-bottom: 5px; color: #555; display: block; }
+        .btn-main { background: #28a745; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-main:hover { opacity: 0.9; }
+        
+        .item-admin { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #eee; }
+        .item-admin img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+        .item-info { flex: 1; }
+        .item-info h4 { margin: 0; font-size: 0.9rem; }
+        .btn-del { background: #e2e8e9; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .btn-edit { background: #e2e8e9; color: black; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-right: 5px; }
+        
+        .stock-badge { padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; }
+        .in-stock { background: #d4edda; color: #155724; }
+        .out-stock { background: #f8d7da; color: #721c24; }
+
+        /* Estilos para el modal de gestión de categorías */
+        .modal-admin { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 3000; justify-content: center; align-items: center; }
+        .modal-admin-content { background: white; width: 90%; max-width: 500px; padding: 25px; border-radius: 20px; max-height: 80vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-layout">
+        <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h2 style="margin:0">⚙️ Panel</h2>
+                <button onclick="cerrarSesion()" style="background:none; border:none; color:red; cursor:pointer; font-weight:bold;">Salir</button>
+            </div>
+            <hr>
+            <h3 id="form-titulo" style="margin-top:15px">✨ Gestionar Menú</h3>
+            
+            <label>TIPO DE PRODUCTO (CATEGORÍA):</label>
+            <select id="categoria" onchange="ajustarCampos()">
+                <option value="">Cargando secciones...</option>
+            </select>
+
+            <label>NOMBRE:</label>
+            <input type="text" id="nombre" placeholder="Ej: Salsa de la Casa">
+
+            <div id="campo-precio">
+                <label>PRECIO ($):</label>
+                <input type="number" id="precio" placeholder="Ej: 5000">
+            </div>
+
+            <div id="campo-descripcion">
+                <label>DESCRIPCIÓN:</label>
+                <textarea id="descripcion" rows="3" placeholder="Detalles..."></textarea>
+            </div>
+
+            <div id="campo-foto">
+                <label>FOTO:</label>
+                <input type="file" id="foto-archivo" accept="image/*">
+            </div>
+            
+            <button id="btnGuardar" class="btn-main">GUARDAR ITEM</button>
+            <button id="btnCancelar" onclick="cancelarEdicion()" style="display:none; background:none; border:none; color:#e63946; cursor:pointer; margin-top:15px; font-weight:bold;">❌ Cancelar</button>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-top:0">📋 Menú Activo</h3>
+            <div id="lista-admin"></div>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-top:0; color: #28a745;">📂 Categorías del Menú</h3>
+            <p style="font-size: 0.7rem; color: #666; margin-top: -10px;">(Hamburguesas, Perros, Bebidas, etc.)</p>
+            
+            <label>NOMBRE DEL MENÚ:</label>
+            <input type="text" id="cat-nombre" placeholder="Ej: Hamburguesas">
+            
+            <label>CÓDIGO (Breve y sin espacios):</label>
+            <input type="text" id="cat-slug" placeholder="Ej: hamburguesa">
+
+            <label>FOTO DE CATEGORÍA:</label>
+            <input type="file" id="cat-foto-archivo" accept="image/*">
+
+            <label>ORDEN (Posición):</label>
+            <input type="number" id="cat-orden" value="1">
+
+            <button id="btnGuardarCat" onclick="guardarCategoria()" class="btn-main" style="background:#007bff; margin-bottom: 10px;">+ CREAR SECCIÓN</button>
+            <button id="btnCancelarCat" onclick="cancelarEdicionCat()" style="display:none; background:none; border:none; color:#e63946; cursor:pointer; margin-bottom:15px; font-weight:bold; text-align:center; width:100%;">❌ Cancelar Edición</button>
+            
+            <button onclick="abrirModalCategorias()" class="btn-main" style="background:#555; margin-top: 10px;">👁️ VER MENÚS CREADOS</button>
+
+            <hr>
+            <h3 style="margin-top:15px">📊 Resumen</h3>
+            <div id="resumen-stock"></div>
+        </div>
+    </div>
+
+    <div id="modal-gestionar-cats" class="modal-admin">
+        <div class="modal-admin-content">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Categorías Existentes</h3>
+                <button onclick="cerrarModalCategorias()" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="lista-categorias-admin-modal" style="margin-top:15px;">
+                </div>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+    <script>
+        function ajustarCampos() {
+            const cat = document.getElementById('categoria').value;
+            const precio = document.getElementById('campo-precio');
+            const desc = document.getElementById('campo-descripcion');
+            const foto = document.getElementById('campo-foto');
+
+            precio.style.display = (cat === 'salsa') ? "none" : "block";
+            desc.style.display = (cat === 'salsa') ? "none" : "block";
+            foto.style.display = (cat === 'salsa' || cat === 'adicion') ? "none" : "block";
+        }
+    </script>
+</body>
+</html>
